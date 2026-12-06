@@ -216,9 +216,22 @@ export interface Dictionary {
     phone: string;
     email: string;
     address: string;
-    forMe: string;
-    recipient: string;
-    recipientAria: string;
+    /** Above the customer's own name, phone and email. */
+    contactsLabel: string;
+    /** Under it: this is the number the shop calls about the order. */
+    contactsNote: string;
+    /** Delivery only: the explicit for-me / for-someone-else choice. */
+    recipientLabel: string;
+    forSelf: string;
+    forOther: string;
+    /** Shown when the order is submitted without a choice. */
+    recipientChoose: string;
+    recipientName: string;
+    recipientPhone: string;
+    /** Under the recipient's fields: who calls them, and why. */
+    recipientNote: string;
+    /** Client-side check before submit. */
+    recipientMissing: string;
     /** `{fee}` — the card-message fee. */
     addCard: string;
     cardText: string;
@@ -563,13 +576,21 @@ const uk: Dictionary = {
     dateLabel: 'Дата доставки',
     dateMissing: 'Оберіть дату доставки.',
     quote: 'Уточніть у менеджера',
-    name: 'Імʼя',
-    phone: 'Телефон',
+    name: 'Ваше імʼя',
+    phone: 'Ваш телефон',
     email: 'Ел. пошта',
     address: 'Вулиця і будинок',
-    forMe: 'Це для мене',
-    recipient: 'Кому доставити (за бажанням)',
-    recipientAria: 'Кому доставити',
+    contactsLabel: 'Ваші контакти',
+    contactsNote: 'З питань замовлення ми звʼязуємося тільки з вами.',
+    recipientLabel: 'Кому букет',
+    forSelf: 'Для себе',
+    forOther: 'Для іншої людини',
+    recipientChoose: 'Оберіть, кому букет: для себе чи для іншої людини.',
+    recipientName: 'Імʼя отримувача',
+    recipientPhone: 'Телефон отримувача',
+    recipientNote:
+      'Отримувачу зателефонує лише курʼєр — щоб передати букет. Усі питання щодо замовлення ми вирішуємо з вами.',
+    recipientMissing: 'Вкажіть імʼя та телефон отримувача.',
     addCard: 'Додати листівку (+{fee})',
     cardText: 'Текст листівки',
     commentLabel: 'Коментар до замовлення (за бажанням)',
@@ -975,13 +996,21 @@ const ru: Dictionary = {
     dateLabel: 'Дата доставки',
     dateMissing: 'Выберите дату доставки.',
     quote: 'Уточните у менеджера',
-    name: 'Имя',
-    phone: 'Телефон',
+    name: 'Ваше имя',
+    phone: 'Ваш телефон',
     email: 'Эл. почта',
     address: 'Улица и дом',
-    forMe: 'Это для меня',
-    recipient: 'Кому доставить (по желанию)',
-    recipientAria: 'Кому доставить',
+    contactsLabel: 'Ваши контакты',
+    contactsNote: 'По вопросам заказа мы связываемся только с вами.',
+    recipientLabel: 'Кому букет',
+    forSelf: 'Для себя',
+    forOther: 'Для другого человека',
+    recipientChoose: 'Выберите, кому букет: для себя или для другого человека.',
+    recipientName: 'Имя получателя',
+    recipientPhone: 'Телефон получателя',
+    recipientNote:
+      'Получателю позвонит только курьер — чтобы передать букет. Все вопросы по заказу мы решаем с вами.',
+    recipientMissing: 'Укажите имя и телефон получателя.',
     addCard: 'Добавить открытку (+{fee})',
     cardText: 'Текст открытки',
     commentLabel: 'Комментарий к заказу (по желанию)',
