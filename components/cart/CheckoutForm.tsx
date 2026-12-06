@@ -26,7 +26,9 @@ const NAMED_FIELDS = [
   'customer_email',
   'customer_phone',
   'delivery_address',
+  'for_self',
   'recipient_name',
+  'recipient_phone',
   'card_message',
   'comment',
   'delivery_date',
@@ -86,7 +88,10 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [districts, setDistricts] = useState<District[]>([]);
-  const [isForMe, setIsForMe] = useState(false);
+  /* No default on purpose: the customer has to say who the bouquet is for.
+     Guessing "for me" hid the recipient's details; guessing "for someone
+     else" got the recipient called about an order meant as a surprise. */
+  const [recipientFor, setRecipientFor] = useState<'self' | 'other' | null>(null);
 
   useEffect(() => {
     if (!cart.ready) return;
@@ -126,6 +131,23 @@ export function CheckoutForm() {
 
     const address = isTakeaway ? shop.address : text('delivery_address');
 
+    if (!isTakeaway) {
+      if (recipientFor === null) {
+        setErrors({ for_self: [t.recipientChoose] });
+        return;
+      }
+      if (recipientFor === 'other') {
+        const missing: FieldErrors = {};
+        if (!text('recipient_name')) missing.recipient_name = [t.recipientMissing];
+        if (!text('recipient_phone')) missing.recipient_phone = [t.recipientMissing];
+        if (Object.keys(missing).length) {
+          setErrors(missing);
+          return;
+        }
+      }
+    }
+    const forOther = !isTakeaway && recipientFor === 'other';
+
     setErrors({});
     setSubmitting(true);
 
@@ -139,7 +161,9 @@ export function CheckoutForm() {
           customer_phone: text('customer_phone'),
           delivery_address: address,
           with_card: cart.hasCardMessage,
-          recipient_name: text('recipient_name') || undefined,
+          for_self: isTakeaway ? undefined : recipientFor === 'self',
+          recipient_name: forOther ? text('recipient_name') : undefined,
+          recipient_phone: forOther ? text('recipient_phone') : undefined,
           card_message: text('card_message') || undefined,
           comment: text('comment') || undefined,
           delivery_date: date,
@@ -273,34 +297,98 @@ export function CheckoutForm() {
           </div>
         )}
 
-        <div className="kicker" style={{ margin: '28px 0 12px' }}>
-          {t.whereLabel}
-        </div>
-
         {cart.delivery === DeliveryEnum.delivery && (
-          <div style={{ margin: '20px 0' }}>
+          <>
+            <div className="kicker" style={{ margin: '28px 0 12px' }}>
+              {t.whereLabel}
+            </div>
+            {cart.delivery === DeliveryEnum.delivery && (
+              <div style={{ margin: '20px 0' }}>
+                <ChipRow>
+                  {districts.map((d) => (
+                    <Chip
+                      key={d.id}
+                      size="lg"
+                      active={d.id === cart.district}
+                      onClick={() => {
+                        cart.setDistrict(d.id);
+                        cart.setZoneFee(d.price_for_delivery ? Number(d.price_for_delivery) : 0);
+                      }}
+                    >
+                      {d.name} · {d.price_for_delivery ? uah(Number(d.price_for_delivery)) : t.quote}
+                    </Chip>
+                  ))}
+                </ChipRow>
+              </div>
+            )}
+            <Field
+              name="delivery_address"
+              errors={errors}
+              placeholder={t.address}
+              aria-label={t.address}
+            />
+
+            <div className="kicker" style={{ margin: '28px 0 12px' }}>
+              {t.recipientLabel}
+            </div>
             <ChipRow>
-              {districts.map((d) => (
-                <Chip
-                  key={d.id}
-                  size="lg"
-                  active={d.id === cart.district}
-                  onClick={() => {
-                    cart.setDistrict(d.id);
-                    cart.setZoneFee(d.price_for_delivery ? Number(d.price_for_delivery) : 0);
+              <Chip size="lg" active={recipientFor === 'self'} onClick={() => setRecipientFor('self')}>
+                {t.forSelf}
+              </Chip>
+              <Chip
+                size="lg"
+                active={recipientFor === 'other'}
+                onClick={() => setRecipientFor('other')}
+              >
+                {t.forOther}
+              </Chip>
+            </ChipRow>
+            {errors.for_self && (
+              <p className="field-error" role="alert">
+                {errors.for_self[0]}
+              </p>
+            )}
+            {recipientFor === 'other' && (
+              <>
+                <div
+                  style={{
+                    display: 'grid',
+                    marginTop: 12,
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+                    gap: 10,
                   }}
                 >
-                  {d.name} · {d.price_for_delivery ? uah(Number(d.price_for_delivery)) : t.quote}
-                </Chip>
-              ))}
-            </ChipRow>
-          </div>
+                  <Field
+                    name="recipient_name"
+                    errors={errors}
+                    placeholder={t.recipientName}
+                    aria-label={t.recipientName}
+                  />
+                  <Field
+                    name="recipient_phone"
+                    errors={errors}
+                    type="tel"
+                    placeholder={t.recipientPhone}
+                    aria-label={t.recipientPhone}
+                  />
+                </div>
+                <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--color-neutral-600)' }}>
+                  {t.recipientNote}
+                </p>
+              </>
+            )}
+          </>
         )}
 
+        <div className="kicker" style={{ margin: '28px 0 6px' }}>
+          {t.contactsLabel}
+        </div>
+        <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--color-neutral-600)' }}>
+          {t.contactsNote}
+        </p>
         <div
           style={{
             display: 'grid',
-            marginTop: cart.delivery === DeliveryEnum.delivery ? 12 : 0,
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
             gap: 10,
           }}
@@ -321,35 +409,7 @@ export function CheckoutForm() {
             placeholder={t.email}
             aria-label={t.email}
           />
-          {cart.delivery === DeliveryEnum.delivery && (
-            <Field
-              name="delivery_address"
-              errors={errors}
-              full
-              placeholder={t.address}
-              aria-label={t.address}
-            />
-          )}
         </div>
-
-        {cart.delivery === DeliveryEnum.delivery && (
-          <div style={{ marginTop: 12 }}>
-            <Checkbox checked={isForMe} onChange={setIsForMe}>
-              {t.forMe}
-            </Checkbox>
-            {!isForMe && (
-              <div style={{ marginTop: 10 }}>
-                <Field
-                  name="recipient_name"
-                  errors={errors}
-                  full
-                  placeholder={t.recipient}
-                  aria-label={t.recipientAria}
-                />
-              </div>
-            )}
-          </div>
-        )}
 
         <div style={{ marginTop: 12 }}>
           <Checkbox checked={cart.hasCardMessage} onChange={cart.setHasCardMessage}>

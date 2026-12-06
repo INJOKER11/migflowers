@@ -419,7 +419,11 @@ export interface Order {
   delivery_address: string;
   /** ISO `YYYY-MM-DD`; the API rejects anything before today. */
   delivery_date: string;
+  /** Delivery only: the customer's explicit choice. `false` makes the API
+      require `recipient_name` and `recipient_phone`. */
+  for_self?: boolean;
   recipient_name?: string;
+  recipient_phone?: string;
   card_message?: string;
   /** Free-text note from the customer — anything the structured fields don't
       cover (entry code, a time window, "ring before you come up"). */
