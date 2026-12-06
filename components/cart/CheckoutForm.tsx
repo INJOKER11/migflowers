@@ -88,10 +88,9 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [districts, setDistricts] = useState<District[]>([]);
-  /* No default on purpose: the customer has to say who the bouquet is for.
-     Guessing "for me" hid the recipient's details; guessing "for someone
-     else" got the recipient called about an order meant as a surprise. */
-  const [recipientFor, setRecipientFor] = useState<'self' | 'other' | null>(null);
+  /* Starts on "for me", the common case; "for someone else" opens the
+     recipient's own name and phone, kept apart from the customer's. */
+  const [recipientFor, setRecipientFor] = useState<'self' | 'other'>('self');
 
   useEffect(() => {
     if (!cart.ready) return;
@@ -131,19 +130,13 @@ export function CheckoutForm() {
 
     const address = isTakeaway ? shop.address : text('delivery_address');
 
-    if (!isTakeaway) {
-      if (recipientFor === null) {
-        setErrors({ for_self: [t.recipientChoose] });
+    if (!isTakeaway && recipientFor === 'other') {
+      const missing: FieldErrors = {};
+      if (!text('recipient_name')) missing.recipient_name = [t.recipientMissing];
+      if (!text('recipient_phone')) missing.recipient_phone = [t.recipientMissing];
+      if (Object.keys(missing).length) {
+        setErrors(missing);
         return;
-      }
-      if (recipientFor === 'other') {
-        const missing: FieldErrors = {};
-        if (!text('recipient_name')) missing.recipient_name = [t.recipientMissing];
-        if (!text('recipient_phone')) missing.recipient_phone = [t.recipientMissing];
-        if (Object.keys(missing).length) {
-          setErrors(missing);
-          return;
-        }
       }
     }
     const forOther = !isTakeaway && recipientFor === 'other';

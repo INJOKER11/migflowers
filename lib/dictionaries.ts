@@ -224,8 +224,6 @@ export interface Dictionary {
     recipientLabel: string;
     forSelf: string;
     forOther: string;
-    /** Shown when the order is submitted without a choice. */
-    recipientChoose: string;
     recipientName: string;
     recipientPhone: string;
     /** Under the recipient's fields: who calls them, and why. */
@@ -585,7 +583,6 @@ const uk: Dictionary = {
     recipientLabel: 'Кому букет',
     forSelf: 'Для себе',
     forOther: 'Для іншої людини',
-    recipientChoose: 'Оберіть, кому букет: для себе чи для іншої людини.',
     recipientName: 'Імʼя отримувача',
     recipientPhone: 'Телефон отримувача',
     recipientNote:
@@ -1005,7 +1002,6 @@ const ru: Dictionary = {
     recipientLabel: 'Кому букет',
     forSelf: 'Для себя',
     forOther: 'Для другого человека',
-    recipientChoose: 'Выберите, кому букет: для себя или для другого человека.',
     recipientName: 'Имя получателя',
     recipientPhone: 'Телефон получателя',
     recipientNote:
