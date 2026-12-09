@@ -87,6 +87,11 @@ export function CartDrawer() {
         </div>
 
         <div className="drawer-foot">
+          {!cart.isEmpty && (
+            <p className="season-note" style={{ marginBottom: 14 }}>
+              {t.seasonNote}
+            </p>
+          )}
           <div className="summary-total" style={{ fontSize: 22 }}>
             <span>{t.sum}</span>
             <span className="tabular">{uah(cart.total ?? 0)}</span>
