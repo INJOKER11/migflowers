@@ -70,7 +70,8 @@ function Field({ name, errors, full, ...input }: FieldProps) {
 export function CheckoutForm() {
   const router = useRouter();
   const locale = useLocale();
-  const t = useDict().checkout;
+  const dict = useDict();
+  const t = dict.checkout;
   const shop = shopLocation(locale);
 
   const methodLabels: Record<DeliveryEnum, string> = {
@@ -532,6 +533,10 @@ export function CheckoutForm() {
             aria-label={t.promoLabel}
           />
         </div>
+
+        <p className="season-note" style={{ marginTop: 14 }}>
+          {dict.cart.seasonNote}
+        </p>
 
         {generalError && (
           <p className="field-error" role="alert" style={{ marginTop: 12 }}>

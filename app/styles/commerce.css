@@ -329,6 +329,19 @@
   font-size: 14px;
   color: var(--color-neutral-700);
 }
+/* Seasonal-substitution note — in the cart drawer and the checkout summary,
+   where the customer decides to buy. */
+.season-note {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--color-neutral-700);
+  background: var(--color-accent-100);
+  border-left: 2px solid var(--color-accent-500);
+  border-radius: var(--radius-sm);
+}
+
 .summary-total {
   display: flex;
   justify-content: space-between;

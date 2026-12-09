@@ -168,6 +168,9 @@ export interface Dictionary {
     closeCart: string;
     emptyA: string;
     emptyB: string;
+    /** Flowers are seasonal; one may be swapped for an equal one. Shown in
+        the drawer and at checkout — matches the substitution rule in the terms. */
+    seasonNote: string;
     sum: string;
     checkout: string;
     perUnit: string;
@@ -532,6 +535,8 @@ const uk: Dictionary = {
   },
   cart: {
     drawerTitle: 'Ваш кошик',
+    seasonNote:
+      'Квіти сезонні, тож окремих може не бути в наявності. Тоді ми замінимо їх на рівноцінні за кольором і стилем — букет може трохи відрізнятися від фото. Про суттєву заміну попередимо заздалегідь.',
     close: 'Закрити',
     closeCart: 'Закрити кошик',
     emptyA: 'Тут поки що порожньо.',
@@ -952,6 +957,8 @@ const ru: Dictionary = {
   },
   cart: {
     drawerTitle: 'Ваша корзина',
+    seasonNote:
+      'Цветы сезонные, поэтому некоторых может не быть в наличии. Тогда мы заменим их на равноценные по цвету и стилю — букет может немного отличаться от фото. О существенной замене предупредим заранее.',
     close: 'Закрыть',
     closeCart: 'Закрыть корзину',
     emptyA: 'Здесь пока пусто.',
